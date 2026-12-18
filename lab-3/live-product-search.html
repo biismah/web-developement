@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Product Search</title>
+    
+</head>
+<body>
+    <h1>Live Product Search</h1>
+    <p>Type a product name. The list updates while you type.</p>
+
+    <input type="text" id="searchInput" placeholder="Search products...">
+
+    <ul id="productList">
+        <li>Apple iPhone</li>
+        <li>Samsung Galaxy</li>
+        <li>Wireless Headphones</li>
+        <li>Bluetooth Speaker</li>
+        <li>Laptop Backpack</li>
+        <li>Gaming Mouse</li>
+        <li>Mechanical Keyboard</li>
+        <li>Smart Watch</li>
+        <li>USB-C Cable</li>
+        <li>Portable Charger</li>
+    </ul>
+
+    <script>
+       
+        let searchInput = document.getElementById("searchInput");
+
+        searchInput.addEventListener("input", function() {
+            let searchText = searchInput.value.toLowerCase();
+
+            let products = document.querySelectorAll("#productList li");
+
+            products.forEach(function(product) {
+                let productName = product.innerText.toLowerCase();
+
+                if (productName.indexOf(searchText) !== -1) {
+                    product.style.display = "";
+                } else {
+                    product.style.display = "none";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantity Stepper</title>
+   
+</head>
+<body>
+    <h1>Quantity Stepper</h1>
+    <p>Use the buttons to change the quantity. It cannot go below 1.</p>
+
+    <div class="stepper">
+        <button id="minusButton" type="button">-</button>
+        <span id="quantity">1</span>
+        <button id="plusButton" type="button">+</button>
+    </div>
+
+    <script>
+       
+        let quantity = 1;
+
+        let quantityText = document.getElementById("quantity");
+        let plusButton = document.getElementById("plusButton");
+        let minusButton = document.getElementById("minusButton");
+
+        
+        plusButton.addEventListener("click", function() {
+            quantity = quantity + 1;
+            quantityText.innerText = quantity;
+        });
+
+        minusButton.addEventListener("click", function() {
+            if (quantity > 1) {
+                quantity = quantity - 1;
+                quantityText.innerText = quantity;
+            }
+        });
+    </script>
+</body>
+</html>

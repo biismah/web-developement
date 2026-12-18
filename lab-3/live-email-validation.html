@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Email Validation</title>
+   
+</head>
+<body>
+<h1>Live Email Validation</h1>
+<p>Enter an email address. The message changes as you type.</p>
+
+<label for="emailInput">Email address:</label><br><br>
+<input type="text" id="emailInput" placeholder="name@example.com">
+<p id="emailMessage">Start typing your email address.</p>
+
+<script>
+       
+let emailInput = document.getElementById("emailInput");
+let emailMessage = document.getElementById("emailMessage");
+
+let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+emailInput.addEventListener("input", function() {
+let email = emailInput.value.trim();
+if (email === "") {
+emailMessage.innerText = "type your email address.";
+emailMessage.style.color = "black";
+ } else if (emailPattern.test(email)) {
+emailMessage.innerText = "✓ Valid email format";
+emailMessage.style.color = "green";
+} else {
+ emailMessage.innerText = "✗ Please enter a valid email address.";
+                emailMessage.style.color = "red";
+            }
+        });
+    </script>
+</body>
+</html>
