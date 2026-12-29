@@ -1,87 +1,165 @@
 
-const express = require("express");
+
+const express = require('express');
+const Product = require('../models/Product');
+const mongoose = require('mongoose');
+
 const router = express.Router();
-const Product = require("../models/Product");
 
-// Add product to cart
-router.post("/cart/add/:id", async (req, res, next) => {
-    try {
-        const productId = req.params.id;
-        const quantity = Number(req.body.quantity);
+const MAX_QTY = 6;
+const FREE_SHIPPING = 2800;
+const SHIPPING_CHARGE = 200;
 
-        // Check quantity
-        if (
-            !Number.isInteger(quantity) ||
-            quantity < 1 ||
-            quantity > 6
-        ) {
-            req.flash("error", "Quantity must be between 1 and 6.");
-            return res.redirect(`/products/${productId}`);
-        }
-
-        // Find product in database
-        const product = await Product.findById(productId);
-
-        if (!product) {
-            req.flash("error", "Product not found.");
-            return res.redirect("/");
-        }
-
-        // Check stock
-        if (product.stock <= 0) {
-            req.flash("error", "This product is out of stock.");
-            return res.redirect(`/products/${productId}`);
-        }
-
-        // Initialize session cart
-        if (!req.session.cart) {
-            req.session.cart = [];
-        }
-
-        // Find existing product in cart
-        const existingItem = req.session.cart.find(
-            item => item.productId === productId
-        );
-
-        const currentQuantity = existingItem
-            ? existingItem.qty
-            : 0;
-
-        const newQuantity = currentQuantity + quantity;
-
-        // Maximum quantity is 6 and cannot exceed stock
-        if (newQuantity > 6 || newQuantity > product.stock) {
-            req.flash(
-                "error",
-                "Requested quantity exceeds the allowed limit or available stock."
-            );
-
-            return res.redirect(`/products/${productId}`);
-        }
-
-        // Update existing item or add new item
-        if (existingItem) {
-            existingItem.qty = newQuantity;
-        } else {
-            req.session.cart.push({
-                productId: productId,
-                qty: quantity
-            });
-        }
-
-        req.flash("success", `${product.name} added to cart.`);
-
-        // Post/Redirect/Get
-        res.redirect(`/products/${productId}`);
-
-    } catch (error) {
-        if (error.name === "CastError") {
-            req.flash("error", "Product not found.");
-            return res.redirect("/");
-        }
-
-        next(error);
+// TASK 4: ADD TO CART
+router.post('/add/:id', async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      req.flash('error', 'Product not found.');
+      return res.redirect('/');
     }
+
+    const product = await Product.findById(req.params.id);
+
+    if (!product) {
+      req.flash('error', 'Product not found.');
+      return res.redirect('/');
+    }
+
+    if (product.stock < 1) {
+      req.flash('error', `${product.name} is out of stock.`);
+      return res.redirect('/');
+    }
+
+    const qty = Math.max(1, parseInt(req.body.qty, 10) || 1);
+
+    const cart = req.session.cart || [];
+    const existing = cart.find(
+      item => item.productId === product.id
+    );
+
+    const newQty = (existing ? existing.qty : 0) + qty;
+    const limit = Math.min(MAX_QTY, product.stock);
+
+    if (newQty > limit) {
+      req.flash('error', `Maximum quantity for ${product.name} is ${limit}.`);
+      return res.redirect('/');
+    }
+
+    if (existing) {
+      existing.qty = newQty;
+    } else {
+      cart.push({
+        productId: product.id,
+        qty
+      });
+    }
+
+    req.session.cart = cart;
+
+    req.flash('success', `${product.name} added to cart`);
+
+    res.redirect('back');
+
+  } catch (error) {
+    next(error);
+  }
+});
+
+
+// TASK 5: DISPLAY CART
+router.get('/', async (req, res, next) => {
+  try {
+    const cart = req.session.cart || [];
+
+    if (cart.length === 0) {
+      return res.render('cart', {
+        cartItems: [],
+        subtotal: 0,
+        shipping: SHIPPING_CHARGE,
+        grandTotal: 0,
+        freeShippingThreshold: FREE_SHIPPING,
+        amountForFreeShipping: FREE_SHIPPING
+      });
+    }
+
+    // Fetch all products in ONE database query
+    const ids = cart.map(item => item.productId);
+
+    const products = await Product.find({
+      _id: { $in: ids }
+    });
+
+    const cartItems = [];
+    const validCart = [];
+
+    // Match products with session cart
+    cart.forEach(item => {
+      const product = products.find(
+        p => p.id === item.productId
+      );
+
+      if (!product) {
+        req.flash('error', 'A deleted product was removed from your cart.');
+        return;
+      }
+
+      const qty = Math.min(item.qty, MAX_QTY, product.stock);
+
+      if (qty <= 0) {
+        req.flash('error', `${product.name} is no longer available.`);
+        return;
+      }
+
+      validCart.push({
+        productId: product.id,
+        qty
+      });
+
+      cartItems.push({
+        product,
+        qty,
+        lineTotal: product.price * qty
+      });
+    });
+
+    // Update session after removing unavailable products
+    req.session.cart = validCart;
+
+    // Calculate subtotal
+    const subtotal = cartItems.reduce(
+      (total, item) => total + item.lineTotal,
+      0
+    );
+
+    // Calculate shipping
+    const shipping =
+      subtotal >= FREE_SHIPPING ? 0 : SHIPPING_CHARGE;
+
+    // Calculate grand total
+    const grandTotal = subtotal + shipping;
+
+    const amountForFreeShipping = Math.max(
+      0,
+      FREE_SHIPPING - subtotal
+    );
+
+    res.locals.cartCount = validCart.reduce(
+      (total, item) => total + item.qty,
+      0
+    );
+
+    res.render('cart', {
+      cartItems,
+      subtotal,
+      shipping,
+      grandTotal,
+      freeShippingThreshold: FREE_SHIPPING,
+      amountForFreeShipping
+    });
+
+  } catch (error) {
+    next(error);
+  }
 });
 
 module.exports = router;

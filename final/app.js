@@ -11,6 +11,7 @@ const pageRoutes = require("./routes/pageRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 
 const app = express();
+app.use('/cart', cartRoutes);
 
 // EJS setup
 app.set("view engine", "ejs");
