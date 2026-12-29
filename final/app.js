@@ -1,26 +1,46 @@
 
+require("dotenv").config();
+
 const express = require("express");
 const path = require("path");
-
+const connectDB = require("./config/db");
 const pageRoutes = require("./routes/pageRoutes");
 
 const app = express();
 
-// EJS ko view engine set karna
+// EJS setup
 app.set("view engine", "ejs");
-
-// Views folder ka path
 app.set("views", path.join(__dirname, "views"));
 
-// Public folder se CSS aur images serve karna
+// Static files
 app.use(express.static(path.join(__dirname, "public")));
 
 // Routes
 app.use("/", pageRoutes);
 
-// Server start
+// Catch-all 404 middleware
+app.use((req, res) => {
+    res.status(404).render("404", {
+        message: "Page not found"
+    });
+});
+
+// Error handling middleware (must be last)
+app.use((err, req, res, next) => {
+    console.error(err);
+
+    res.status(500).render("500");
+});
+
+// Start server after database connection
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
-});
+connectDB()
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(`Server is running on port ${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error("Database connection failed:", error.message);
+    });

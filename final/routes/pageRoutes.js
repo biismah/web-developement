@@ -1,26 +1,46 @@
 
 const express = require("express");
 const router = express.Router();
+const Product = require("../models/Product");
 
 // Home page
-router.get("/", (req, res) => {
-    res.render("index");
+router.get("/", async (req, res, next) => {
+    try {
+        const products = await Product.find();
+
+        res.render("index", {
+            products: products
+        });
+
+    } catch (error) {
+        next(error);
+    }
 });
 
-// Temporary product data.
-// Task 3 mein isay MongoDB Product.findById() se replace karenge.
-router.get("/products/:id", (req, res) => {
+// Single product page
+router.get("/products/:id", async (req, res, next) => {
+    try {
+        const product = await Product.findById(req.params.id);
 
-    const product = {
-        name: "Lip Butter Balm",
-        price: 4500,
-        image: "lipcream.jpg",
-        category: "Lip Care",
-        description: "A vegan lip balm made with shea and murumuru butter.",
-        stock: 10
-    };
+        if (!product) {
+            return res.status(404).render("404", {
+                message: "Product not found"
+            });
+        }
 
-    res.render("product", { product });
+        res.render("product", {
+            product: product
+        });
+
+    } catch (error) {
+        if (error.name === "CastError") {
+            return res.status(404).render("404", {
+                message: "Product not found"
+            });
+        }
+
+        next(error);
+    }
 });
 
 module.exports = router;
