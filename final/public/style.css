@@ -52,7 +52,7 @@ img {
 
 /* 4. Hero: Flexbox centres the text over the background image */
 .hero {
-    background-image: url("hero.jpg");
+    background-image: url("/images/hero.jpg");
     background-size: cover;
     background-position: center;
     height: 600px;
