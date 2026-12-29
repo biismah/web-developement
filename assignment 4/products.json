@@ -1,0 +1,51 @@
+
+[
+    {
+        "id": 1,
+        "name": "Lip Butter Balm",
+        "price": 4500,
+        "image": "lipcream.jpg"
+    },
+    {
+        "id": 2,
+        "name": "Lip Butter Balm Minis",
+        "price": 6000,
+        "image": "minilip.jpg"
+    },
+    {
+        "id": 3,
+        "name": "The Jet Lag Essential Kit",
+        "price": 9000,
+        "image": "jetlag.jpg"
+    },
+    {
+        "id": 4,
+        "name": "Petal Lip Oil",
+        "price": 2500,
+        "image": "lipoil.jpg"
+    },
+    {
+        "id": 5,
+        "name": "Soft Sunday Lotion",
+        "price": 5500,
+        "image": "cream.jpg"
+    },
+    {
+        "id": 6,
+        "name": "Lip Stain",
+        "price": 2000,
+        "image": "lipstain.jpg"
+    },
+    {
+        "id": 7,
+        "name": "Hydrating Moisturizer",
+        "price": 3500,
+        "image": "hydrating.jpg"
+    },
+    {
+        "id": 8,
+        "name": "Essential Lip Kit",
+        "price": 6500,
+        "image": "essenlip.jpg"
+    }
+]

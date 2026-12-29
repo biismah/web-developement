@@ -1,0 +1,52 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Our Products</title>
+</head>
+<body>
+
+    <h1>Our Products</h1>
+
+    <div id="product-list">
+        Loading products...
+    </div>
+
+    <script>
+   
+        fetch('/api/products')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("Failed to fetch products");
+                }
+                return response.json();
+            })
+            .then(products => {
+
+                const productList =
+                    document.getElementById('product-list');
+
+                productList.innerHTML = '';
+
+                products.forEach(product => {
+
+                    const item = document.createElement('div');
+
+                    item.innerHTML = `
+                        <h3>${product.name}</h3>
+                        <p>Price: Rs. ${product.price}</p>
+                        <p>Category: ${product.category}</p>
+                        <hr>
+                    `;
+
+                    productList.appendChild(item);
+                });
+            })
+            .catch(error => {
+                document.getElementById('product-list').textContent =
+                    error.message;
+            });
+    </script>
+
+</body>
+</html>
