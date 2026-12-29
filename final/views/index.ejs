@@ -1,74 +1,38 @@
-
-
 <%- include("partials/header") %>
-
 <main>
-
-    <section class="container text-center my-5">
-        <h1>Welcome to Summer Daisies</h1>
-
-        <p>
-            Discover your favourite beauty and skincare essentials.
-        </p>
-
-        <a href="#products" class="btn btn-dark">
-            Shop Now
-        </a>
+    <section class="hero">
+        <h1>Limited-Edition Sets</h1>
+        <h2>Discover our new skincare and fragrance bundle</h2>
+        <a href="#about" class="hero-button">LEARN MORE</a>
     </section>
 
-    <section class="container my-5" id="products">
+    <section class="about container" id="about">
+        <p class="small-title">ESSENTIAL BEAUTY FOR EVERYDAY</p>
+        <h2>Beauty you look forward to.</h2>
+        <p>Simple skincare and little self-care rituals to brighten your day.</p>
+    </section>
 
-        <h2 class="text-center mb-4">Our Products</h2>
-
-        <div class="row" id="product-list">
-
-            <% if (products.length === 0) { %>
-
-                <div class="col-12 text-center">
-                    <p>No products available</p>
-                </div>
-
-            <% } %>
-
-            <% products.forEach(product => { %>
-
-                <div class="col-md-4 col-sm-6 mb-4">
-
-                    <div class="product-card h-100">
-
-                        <img
-                            src="/images/<%= product.image %>"
-                            alt="<%= product.name %>"
-                            class="img-fluid"
-                        >
-
-                        <div class="p-3">
-
-                            <h3><%= product.name %></h3>
-
-                            <p>
-                                Rs. <%= product.price.toFixed(2) %>
-                            </p>
-
-                            <a
-                                href="/products/<%= product._id %>"
-                                class="btn btn-dark"
-                            >
-                                View Product
+    <section class="products" id="products">
+        <div class="container">
+            <h2>Discover Our Community Favorites</h2>
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3" id="product-list">
+                <% if (products.length === 0) { %>
+                    <div class="col-12"><p>No products available</p></div>
+                <% } %>
+                <% products.forEach(product => { %>
+                    <div class="col">
+                        <div class="product-card">
+                            <a href="/products/<%= product._id %>">
+                                <img src="/images/<%= product.image %>" alt="<%= product.name %>">
                             </a>
-
+                            <h3><%= product.name %></h3>
+                            <p>PKR <%= product.price.toFixed(2) %></p>
+                            <a class="view-link" href="/products/<%= product._id %>">VIEW PRODUCT</a>
                         </div>
-
                     </div>
-
-                </div>
-
-            <% }) %>
-
+                <% }) %>
+            </div>
         </div>
-
     </section>
-
 </main>
-
 <%- include("partials/footer") %>

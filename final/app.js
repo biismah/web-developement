@@ -1,4 +1,3 @@
-
 require("dotenv").config();
 
 const express = require("express");
@@ -9,20 +8,18 @@ const flash = require("connect-flash");
 const connectDB = require("./config/db");
 const pageRoutes = require("./routes/pageRoutes");
 const cartRoutes = require("./routes/cartRoutes");
+const requestLogger = require("./middleware/requestLogger");
 
 const app = express();
-app.use('/cart', cartRoutes);
 
-// EJS setup
+// Task 1: EJS and static files
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
-
-// Static files and form data
 app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Session configuration
+// Task 4: Session must be configured before flash and routes
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -33,35 +30,37 @@ app.use(session({
         maxAge: 60 * 60 * 1000
     }
 }));
-
-// Flash messages
 app.use(flash());
 
-// Make flash messages available in EJS
+// Task 7: Shared cart count and one-time flash messages
 app.use((req, res, next) => {
-    res.locals.successMessages = req.flash("success");
-    res.locals.errorMessages = req.flash("error");
+    const cart = req.session.cart || [];
+    res.locals.cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+    res.locals.flash = {
+        success: req.flash("success"),
+        error: req.flash("error")
+    };
     next();
 });
 
-// Routes
+// Task 7: Custom request logger
+app.use(requestLogger);
+
+// Application routes
 app.use("/", pageRoutes);
 app.use("/", cartRoutes);
 
-// Catch-all 404
+// Task 3: Catch-all 404 (after all routes)
 app.use((req, res) => {
-    res.status(404).render("404", {
-        message: "Page not found"
-    });
+    res.status(404).render("404", { message: "Page not found" });
 });
 
-// Error handler
+// Task 3: Error handler must be last
 app.use((err, req, res, next) => {
     console.error(err);
     res.status(500).render("500");
 });
 
-// Start server after database connection
 const PORT = process.env.PORT || 3000;
 
 connectDB()
@@ -71,5 +70,6 @@ connectDB()
         });
     })
     .catch((error) => {
-        console.error("Database connection failed:", error.message);
+        console.error("MongoDB connection failed:", error.message);
+        process.exit(1);
     });
